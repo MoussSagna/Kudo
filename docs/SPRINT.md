@@ -38,6 +38,7 @@ _L'agent note ici ce qui le bloque._
 Aucune question ouverte. Les deux questions posées sur K-30 ont été tranchées par Moussa le 9 octobre 2026 :
 - **Plantage au lancement avec Xcode 27** : on ne touche pas au projet natif et on ne change pas de version d'Expo dans ce sprint ; on compile dans le cloud avec EAS et Xcode 26. Le passage à Expo SDK 58 est noté dans les idées du backlog.
 - **Chemin du projet avec un espace** : le dépôt est cloné dans `~/dev/kubo`, qui devient le dossier de travail.
+- **Décision mise à jour le 29 novembre 2026** : après le passage d'Expo Go iOS au SDK 58, Moussa a autorisé la migration du projet afin de pouvoir l'ouvrir sur son iPhone.
 
 ## Revue de sprint
 _À remplir par l'agent à la fin, puis attendre la validation._
@@ -100,9 +101,15 @@ Elle est dans `docs/BUILD.md`, section « Liste de contrôle sur le build instal
 
 ### Ajout après la revue : version de test dans Expo Go
 - EAS Update est configuré (`updates.url`, `runtimeVersion` en politique `sdkVersion`, un canal par profil dans `eas.json`).
-- La version de `sprint/release` est publiée sur le canal `preview` : <https://expo.dev/accounts/mousgamee/projects/kubo/updates/6e42cab6-c1b7-423f-ade2-cf8423da7681>.
-- Lien, QR code et procédure : `docs/BUILD.md`, section « Version de test dans Expo Go ».
-- Vérifié : le lien s'ouvre dans Expo Go sur le simulateur iOS et affiche le tutoriel. Non vérifié : l'ouverture sur un vrai iPhone, où Expo Go peut demander une connexion, et sur Android.
+- La version SDK 57 de `sprint/release` a été publiée sur le canal `preview` : <https://expo.dev/accounts/mousgamee/projects/kubo/updates/6e42cab6-c1b7-423f-ade2-cf8423da7681>.
+- La publication d'une mise à jour SDK 58 sur le canal `preview` reste à faire ; instructions et QR code : `docs/BUILD.md`, section « Ouvrir Kubo dans Expo Go ».
+
+### Migration Expo SDK 58 après retour d'Expo Go
+- Cause : l'Expo Go iOS installé ne prend en charge que le SDK 58 ; Kubo était encore au SDK 57.
+- Expo 58.1.0, React Native 0.88.1, React 19.3.0 et les versions de modules compatibles sont installés. Les profils EAS utilisent l'image iOS Xcode 27.2, adaptée au cycle de vie UIScene d'iOS 27.
+- Jest cherche `expo-modules-core` dans le dossier imbriqué fourni par Expo ; le chemin de modules Jest inclut ce dossier sans ajouter ce paquet comme dépendance directe (Expo Doctor l'interdit).
+- Vérifié : `npm run check` (238 tests), `npx expo install --check`, `npx expo-doctor` (20/20). Le démarrage Metro et le bundle iOS Expo Go restent à vérifier après cette migration.
+- Non vérifié : démarrage sur le vrai iPhone, builds natifs SDK 58, et publication EAS Update SDK 58.
 
 ### Écarts par rapport au plan
 - **Petits écrans** : sur l'iPhone SE, la grille ne remplit plus la largeur (cases d'environ 35 pt au lieu de 42) pour que le plateau tienne ; logo, titres et cartes sont réduits sur l'accueil, l'écran de fin et « Reviens demain ».
