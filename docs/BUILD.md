@@ -74,7 +74,7 @@ eas build --platform android --profile preview
 Aucun compte Google n'est nécessaire pour un APK installé à la main. Android n'a pas été testé pendant le développement : prévois une vérification complète sur le premier APK.
 
 ## Ouvrir Kubo dans Expo Go
-Le projet utilise maintenant Expo SDK 58, requis par la version actuelle d'Expo Go sur iPhone. L'ancienne mise à jour publiée sur le canal `preview` utilise SDK 57 et doit être republiée avant d'être ouverte depuis Expo.
+Le projet utilise maintenant Expo SDK 58, requis par la version actuelle d'Expo Go sur iPhone. La mise à jour SDK 58 est publiée sur le canal `preview`.
 
 **Lancement local**
 ```
@@ -84,12 +84,14 @@ npm run start
 Ouvre Expo Go SDK 58 et scanne le QR code affiché dans le terminal. Le téléphone et le Mac doivent être sur le même réseau. Sur iPhone, Expo Go peut demander une connexion pour les projets lancés en mode développement.
 
 **Version hébergée avec EAS Update**
-Après avoir commité les changements SDK 58, publie la mise à jour sur le canal `preview` :
+Pour publier les prochaines modifications, après les avoir commitées :
 ```
 npm run check
 eas update --channel preview --environment preview --message "Upgrade to Expo SDK 58"
 ```
-Le QR code permanent est `docs/kubo-expo-go-qr.svg`, ou cette page : <https://qr.expo.dev/eas-update?projectId=2e1e7757-6391-46fa-bde8-0897acc36bde&runtimeVersion=exposdk:58.0.0&channel=preview>. Il ouvrira la mise à jour SDK 58 une fois publiée.
+Le QR code permanent est `docs/kubo-expo-go-qr.svg`, ou cette page : <https://qr.expo.dev/eas-update?projectId=2e1e7757-6391-46fa-bde8-0897acc36bde&runtimeVersion=exposdk:58.0.0&channel=preview>. Il ouvre la mise à jour SDK 58 publiée et continuera de pointer vers les publications suivantes.
+
+Mise à jour publiée le 29 novembre 2026 : <https://expo.dev/accounts/mousgamee/projects/kubo/updates/bcde6b8f-3d5a-45d0-827c-309062ba2b96>.
 
 **Ce que dit la documentation d'Expo**
 - Page [Updates](https://docs.expo.dev/versions/latest/sdk/updates/) : « To test the content of an update in Expo Go, run eas update and then browse to the update in Expo Go. » Avec deux réserves : cela « only simulates what an update will look like in your app » et « only updates using Expo Go-compatible libraries are supported ». Kubo n'utilise que des bibliothèques présentes dans Expo Go.
