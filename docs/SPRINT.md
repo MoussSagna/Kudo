@@ -23,9 +23,7 @@
 
 ## Questions ouvertes
 _L'agent note ici ce qui le bloque._
-- Moussa a validé K-44 le 26 décembre 2026, mais `docs/SPEC.md` n'a pas été modifié. Lignes proposées :
-  - sous « Partie libre » : « Le joueur peut remplacer tout son plateau par trois nouvelles pièces, trois fois par partie. »
-  - sous « Fin de partie » : « En partie libre, la partie continue tant qu'il reste un changement de pièces. »
+- Aucune. Moussa a validé K-44 et l'ajout des règles de changement de pièces à `docs/SPEC.md` le 26 décembre 2026.
 
 ## Revue de sprint
 
