@@ -96,6 +96,10 @@ But : prêt à être montré ou publié.
 But : en partie libre, le joueur peut revenir sur une erreur.
 - **K-42** Annuler le dernier coup en partie libre.
 
+## Changer les pièces
+But : en partie libre, le joueur peut remplacer des pièces qui ne lui plaisent pas.
+- **K-43** Changer les trois pièces du plateau, trois fois par partie libre.
+
 ## Idées (non planifiées)
 _L'agent ajoute ici ce qui sort du périmètre._
 - `SHARE_EMOJI` (`src/theme.ts`) : `cyan` et `blue` utilisent le même emoji 🟦, donc indistinguables dans le partage (K-26). À trancher avec Moussa.

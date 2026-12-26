@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { playMove, type MoveResult } from '../game/moves';
+import { rerollsLeft, rerollTray } from '../game/reroll';
 import type { GameState } from '../game/state';
 import { undoTarget } from '../game/undo';
 
@@ -25,6 +26,10 @@ export function useGame(createInitialGame: () => GameState) {
   /** The state before the last move, null when there is no move to undo. */
   const [previousGame, setPreviousGame] = useState<GameState | null>(null);
   const latestPrevious = useRef(previousGame);
+
+  /** Number of tray swaps already made in this game. */
+  const [rerollsUsed, setRerollsUsed] = useState(0);
+  const latestRerollsUsed = useRef(rerollsUsed);
 
   const remember = (previous: GameState | null) => {
     latestPrevious.current = previous;
@@ -67,5 +72,33 @@ export function useGame(createInitialGame: () => GameState) {
     return true;
   };
 
-  return { game, lastMove, place, undo, canUndo: undoTarget(previousGame, game) !== null };
+  /**
+   * Swaps the tray for three new pieces. Returns false when it is not allowed. The move before a
+   * swap can no longer be undone: the player would otherwise see the next pieces for free.
+   */
+  const reroll = (): boolean => {
+    const next = rerollTray(latestGame.current, latestRerollsUsed.current);
+    if (!next) {
+      return false;
+    }
+    remember(null);
+    latestRerollsUsed.current += 1;
+    setRerollsUsed(latestRerollsUsed.current);
+    latestGame.current = next;
+    setGame(next);
+    return true;
+  };
+
+  const remainingRerolls = rerollsLeft(game, rerollsUsed);
+
+  return {
+    game,
+    lastMove,
+    place,
+    undo,
+    canUndo: undoTarget(previousGame, game) !== null,
+    reroll,
+    rerollsLeft: remainingRerolls,
+    canReroll: !game.isOver && remainingRerolls > 0,
+  };
 }
