@@ -1,4 +1,4 @@
-import { applyMove, hasAnyMove } from '../moves';
+import { applyMove, hasAnyMove, isStuck, playMove } from '../moves';
 import { pieceById } from '../notation';
 import { REROLLS_PER_GAME, rerollsLeft, rerollTray } from '../reroll';
 import { NEAR_END_GAME } from '../sampleGame';
@@ -36,6 +36,24 @@ describe('rerollTray', () => {
   it('is refused in the daily challenge and once the game is over', () => {
     expect(rerollTray(createGame(7, 'daily'), 0)).toBeNull();
     expect(rerollTray({ ...createGame(7), isOver: true }, 0)).toBeNull();
+  });
+});
+
+describe('a game where no piece fits any more', () => {
+  it('goes on while a swap is left, and the swap gives a piece that fits', () => {
+    const stuck = playMove(NEAR_END_GAME, 0, 0, 0, true)!.next;
+    expect(stuck.isOver).toBe(false);
+    expect(isStuck(stuck)).toBe(true);
+
+    const after = rerollTray(stuck, REROLLS_PER_GAME - 1)!;
+    expect(isStuck(after)).toBe(false);
+    expect(after.score).toBe(stuck.score);
+  });
+
+  it('is over when no swap is left', () => {
+    const over = playMove(NEAR_END_GAME, 0, 0, 0, false)!.next;
+    expect(over.isOver).toBe(true);
+    expect(isStuck(over)).toBe(false);
   });
 });
 

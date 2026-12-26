@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { playMove, type MoveResult } from '../game/moves';
+import { isStuck, playMove, type MoveResult } from '../game/moves';
 import { rerollsLeft, rerollTray } from '../game/reroll';
 import type { GameState } from '../game/state';
 import { undoTarget } from '../game/undo';
@@ -46,7 +46,8 @@ export function useGame(createInitialGame: () => GameState) {
     row: number,
     from: { left: number; top: number },
   ): MoveResult | null => {
-    const result = playMove(latestGame.current, trayIndex, col, row);
+    const canReroll = rerollsLeft(latestGame.current, latestRerollsUsed.current) > 0;
+    const result = playMove(latestGame.current, trayIndex, col, row, canReroll);
     if (!result) {
       return null;
     }
@@ -99,6 +100,7 @@ export function useGame(createInitialGame: () => GameState) {
     canUndo: undoTarget(previousGame, game) !== null,
     reroll,
     rerollsLeft: remainingRerolls,
+    isStuck: isStuck(game),
     canReroll: !game.isOver && remainingRerolls > 0,
   };
 }

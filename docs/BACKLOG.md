@@ -99,6 +99,7 @@ But : en partie libre, le joueur peut revenir sur une erreur.
 ## Changer les pièces
 But : en partie libre, le joueur peut remplacer des pièces qui ne lui plaisent pas.
 - **K-43** Changer les trois pièces du plateau, trois fois par partie libre.
+- **K-44** Continuer une partie bloquée tant qu'il reste un changement.
 
 ## Idées (non planifiées)
 _L'agent ajoute ici ce qui sort du périmètre._

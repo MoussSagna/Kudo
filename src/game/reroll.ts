@@ -12,8 +12,8 @@ export function rerollsLeft(state: GameState, used: number): number {
 /**
  * The state after swapping the whole tray, already played slots included, for three new pieces, or
  * null when it is not allowed. `used` is the number of swaps already made in this game. Trays that
- * fit nowhere are skipped, so that a swap never ends the game: one is always found, since a game
- * that is not over still has room for at least one piece.
+ * fit nowhere are skipped, so that a swap never ends the game: one is always found, since
+ * full lines are cleared, there is always an empty cell for the one-block piece.
  */
 export function rerollTray(state: GameState, used: number): GameState | null {
   if (state.isOver || rerollsLeft(state, used) === 0) {
