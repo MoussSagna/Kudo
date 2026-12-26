@@ -9,7 +9,7 @@ Un block puzzle calme et lisible, avec un défi par jour, identique pour tous le
 - **Pose** : le joueur glisse une pièce sur la grille. Elle se pose si toutes ses cases tombent sur des cases vides de la grille. Sinon elle retourne à sa place.
 - **Pas de rotation** : les pièces se posent dans l'orientation proposée.
 - **Effacement** : après une pose, toute ligne ou colonne entièrement remplie est vidée. Lignes et colonnes sont évaluées en même temps (une case au croisement compte pour les deux).
-- **Fin de partie** : quand aucune des pièces restantes du plateau ne peut être posée nulle part.
+- **Fin de partie** : quand aucune des pièces restantes du plateau ne peut être posée nulle part. En partie libre, la partie continue tant qu'il reste un changement de pièces.
 
 ## Score
 - Pose : +1 point par case de la pièce.
@@ -21,7 +21,7 @@ Les 31 formes sont dans `src/game/pieces.ts`. Les cases sont en `[colonne, ligne
 
 ## Modes
 - **Défi du jour** : la suite de pièces vient de `createRng(dailySeed())`. Le défi change à minuit, heure locale de l'appareil : la graine est calculée à partir de la date locale (AAAAMMJJ). Une seule tentative par jour. Une partie commencée est reprise telle quelle si on quitte l'app.
-- **Partie libre** : graine aléatoire, rejouable à volonté, avec son propre meilleur score.
+- **Partie libre** : graine aléatoire, rejouable à volonté, avec son propre meilleur score. Le joueur peut remplacer tout son plateau par trois nouvelles pièces, trois fois par partie ; au moins une des nouvelles pièces peut toujours être posée, et un changement ne s'annule pas.
 
 ## Données sauvegardées (en local)
 - meilleur score par mode ;
