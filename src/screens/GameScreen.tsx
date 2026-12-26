@@ -1,15 +1,17 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { now } from '../clock';
+import { DEV_FLAGS } from '../dev/devFlags';
 import { STRESS_SEED } from '../dev/stressPlan';
 import { useStressTest } from '../dev/useStressTest';
 import { GameHeader } from '../components/GameHeader';
 import { Grid } from '../components/Grid';
 import { ScoreHeader } from '../components/ScoreHeader';
+import { StuckNotice } from '../components/StuckNotice';
 import { Tray } from '../components/Tray';
 import type { MoveResult } from '../game/moves';
 import {
@@ -37,7 +39,7 @@ import { ResultScreen } from './ResultScreen';
 
 /**
  * Development only: start the app with EXPO_PUBLIC_SAMPLE_GAME set to `1` (the mockup's game),
- * `end` (one move away from the end), `over` (the mockup's finished game), `record` (the same, as a new record), `overfree` (the
+ * `end` (one move away from being stuck, then from the end once the tray swaps are used), `over` (the mockup's finished game), `record` (the same, as a new record), `overfree` (the
  * same, as a free game), `demo` (a short scripted game
  * that plays by itself, to watch the animations) `big` (the largest pieces in the tray) or `stress` (a long game
  * that plays by itself and checks that the tray on screen matches the game).
@@ -46,7 +48,7 @@ interface GameResult {
   isNewRecord: boolean;
 }
 
-const SAMPLE_GAME_NAME = __DEV__ ? process.env.EXPO_PUBLIC_SAMPLE_GAME : undefined;
+const SAMPLE_GAME_NAME = DEV_FLAGS.sampleGame;
 const SAMPLE_GAMES: Readonly<Record<string, GameState>> = {
   '1': SAMPLE_GAME,
   end: NEAR_END_GAME,
@@ -75,7 +77,13 @@ const SCORE_MARGIN = 24;
 /** Space above the header, and between the header and the score. */
 const HEADER_TOP = 13;
 const HEADER_BOTTOM = 20;
-const MIN_BOTTOM_PADDING = 34;
+const HEADER_HEIGHT = 44;
+/** Height of the score block, and space between it and the grid. */
+const SCORE_HEIGHT = 86;
+const GRID_TOP = 14;
+/** The tray never touches the grid. */
+const MIN_TRAY_GAP = 8;
+const MIN_BOTTOM_PADDING = 16;
 /** Height of the tray compared to a grid cell. */
 const TRAY_HEIGHT_RATIO = 3.45;
 
@@ -102,14 +110,26 @@ export function GameScreen({
   onStartFreeGame,
 }: GameScreenProps) {
   const insets = useSafeAreaInsets();
-  const { cellSize, trayWidth } = useBoardLayout();
-  const { game, lastMove, place } = useGame(
+  const paddingTop = insets.top + HEADER_TOP;
+  const paddingBottom = Math.max(insets.bottom, MIN_BOTTOM_PADDING);
+  const { cellSize, trayWidth, trayHeight } = useBoardLayout(
+    paddingTop +
+      HEADER_HEIGHT +
+      HEADER_BOTTOM +
+      SCORE_HEIGHT +
+      GRID_TOP +
+      MIN_TRAY_GAP +
+      paddingBottom,
+    TRAY_HEIGHT_RATIO,
+  );
+  const { game, lastMove, place, undo, canUndo, reroll, rerollsLeft, canReroll, isStuck } = useGame(
     () =>
       (SAMPLE_GAME_NAME && SAMPLE_GAMES[SAMPLE_GAME_NAME]) || initialGame || startGame(mode, now()),
   );
   const { gridRef, preview, onTargetChange } = usePieceDrag(game);
   const feedback = useFeedback();
-  const trayHeight = Math.round(cellSize * TRAY_HEIGHT_RATIO);
+  /** True while a piece is held: nothing is undone or swapped under the finger. */
+  const isHoldingPiece = useRef(false);
   const { best, submit: submitScore } = useBestScore(game.mode);
   /** Set once the game is over and its result screen is due. */
   const [result, setResult] = useState<GameResult | null>(INITIAL_RESULT);
@@ -136,6 +156,33 @@ export function GameScreen({
       giveFeedback(move);
     }
     return move !== null;
+  };
+
+  const handlePickUp = () => {
+    isHoldingPiece.current = true;
+    feedback.pickUp();
+  };
+
+  const handleDrop = (index: number, col: number, row: number, left: number, top: number) => {
+    isHoldingPiece.current = false;
+    return playAt(index, col, row, left, top);
+  };
+
+  const handleReturn = () => {
+    isHoldingPiece.current = false;
+    feedback.refuse();
+  };
+
+  const handleUndo = () => {
+    if (!isHoldingPiece.current && undo()) {
+      feedback.undo();
+    }
+  };
+
+  const handleReroll = () => {
+    if (!isHoldingPiece.current && reroll()) {
+      feedback.reroll();
+    }
   };
 
   /**
@@ -165,18 +212,21 @@ export function GameScreen({
     );
   });
 
+  const trayKey = `${game.seed}-${game.draws}`;
+
   return (
     <LinearGradient colors={[UI.backgroundTop, UI.background]} style={styles.background}>
-      <View
-        style={[
-          styles.content,
-          {
-            paddingTop: insets.top + HEADER_TOP,
-            paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING),
-          },
-        ]}
-      >
-        <GameHeader mode={game.mode} seed={game.seed} onBack={handleBack} />
+      <View style={[styles.content, { paddingTop, paddingBottom }]}>
+        <GameHeader
+          mode={game.mode}
+          seed={game.seed}
+          onBack={handleBack}
+          canUndo={canUndo}
+          onUndo={handleUndo}
+          rerollsLeft={rerollsLeft}
+          canReroll={canReroll}
+          onReroll={handleReroll}
+        />
         <View style={styles.score}>
           <ScoreHeader score={game.score} best={best} streak={game.streak} />
         </View>
@@ -188,7 +238,9 @@ export function GameScreen({
         <View style={styles.tray}>
           <Tray
             tray={game.tray}
-            trayKey={`${game.seed}-${game.draws}`}
+            // A new tray starts from scratch, without the claim of a finger still on the old one.
+            key={trayKey}
+            trayKey={trayKey}
             moveId={lastMove?.id ?? 0}
             enabled={!game.isOver}
             width={trayWidth}
@@ -196,10 +248,15 @@ export function GameScreen({
             gridCellSize={cellSize}
             gridRef={gridRef}
             onTargetChange={onTargetChange}
-            onDrop={playAt}
-            onPickUp={feedback.pickUp}
-            onReturn={feedback.refuse}
+            onDrop={handleDrop}
+            onPickUp={handlePickUp}
+            onReturn={handleReturn}
           />
+          {isStuck ? (
+            <View style={[styles.stuck, { height: trayHeight }]}>
+              <StuckNotice rerollsLeft={rerollsLeft} onReroll={handleReroll} />
+            </View>
+          ) : null}
         </View>
       </View>
       {result ? (
@@ -223,16 +280,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   score: {
+    height: SCORE_HEIGHT,
     marginTop: HEADER_BOTTOM,
     paddingHorizontal: SCORE_MARGIN,
   },
   grid: {
-    marginTop: 14,
+    marginTop: GRID_TOP,
     alignItems: 'center',
   },
   tray: {
     flex: 1,
     justifyContent: 'flex-end',
     paddingHorizontal: TRAY_MARGIN,
+  },
+  stuck: {
+    position: 'absolute',
+    left: TRAY_MARGIN,
+    right: TRAY_MARGIN,
+    bottom: 0,
   },
 });

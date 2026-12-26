@@ -24,6 +24,11 @@ export function hasAnyMove(grid: Grid, tray: Tray): boolean {
   });
 }
 
+/** True when no piece fits but the game goes on: the player has to swap the tray. */
+export function isStuck(state: GameState): boolean {
+  return !state.isOver && !hasAnyMove(state.grid, state.tray);
+}
+
 /** Points for emptying `cleared` rows and columns with one move, at the given streak level. */
 export function clearPoints(cleared: number, streak: number): number {
   return CLEAR_BASE_POINTS * cleared * cleared * streak;
@@ -57,13 +62,15 @@ export interface MoveResult {
 /**
  * Plays the piece of a tray slot with its top-left corner at (col, row): places it, clears full
  * rows and columns, scores, empties the slot, draws a new tray once all three are placed, then
- * checks whether the game is over. Returns null for an invalid move.
+ * checks whether the game is over: no piece fits, and the player has no tray swap left
+ * (`canReroll`) to get other ones. Returns null for an invalid move.
  */
 export function playMove(
   state: GameState,
   trayIndex: number,
   col: number,
   row: number,
+  canReroll = false,
 ): MoveResult | null {
   const piece = state.tray[trayIndex];
   if (state.isOver || !piece || !canPlace(state.grid, piece, col, row)) {
@@ -89,7 +96,7 @@ export function playMove(
       score: state.score + placementPoints + gain,
       streak: hasCleared ? state.streak + 1 : 1,
       draws: isTrayEmpty ? state.draws + 1 : state.draws,
-      isOver: !hasAnyMove(grid, tray),
+      isOver: !canReroll && !hasAnyMove(grid, tray),
       stats: updateStats(state.stats, cleared, state.streak),
     },
     piece,
