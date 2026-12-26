@@ -24,6 +24,11 @@ export function useFeedback() {
       playSound('pick');
       playHaptic('pick');
     },
+    /** The tray was swapped for three new pieces. */
+    reroll: () => {
+      playSound('pick');
+      playHaptic('pick');
+    },
     /** A piece was placed, with or without clearing lines. */
     move: (move: MoveResult) => {
       const feedback = moveFeedback(move);

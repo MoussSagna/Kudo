@@ -1,52 +1,56 @@
-# Sprint en cours : Annuler un coup
+# Sprint en cours : Changer les pièces
 
-**But** : en partie libre, le joueur peut revenir sur son dernier coup.
-**Hors périmètre** : annuler dans le défi du jour, annuler plusieurs coups de suite, annuler après la fin de partie.
-**Branche** : `claude/project-thread-rvm93m`, créée depuis `sprint/release`
+**But** : en partie libre, le joueur peut remplacer ses pièces par trois nouvelles.
+**Hors périmètre** : changer les pièces dans le défi du jour, changer une seule pièce, gagner des changements en jouant, sauver une partie bloquée.
+**Branche** : `claude/project-thread-bn2isb`, créée depuis `sprint/release`
 
 ## Stories
 
-- [x] **K-42 — Annuler le dernier coup**
-  - En partie libre, un bouton rond en haut à droite de l'écran de jeu annule le dernier coup : grille, plateau, score, série et statistiques redeviennent ce qu'ils étaient avant la pose.
-  - Un seul coup en arrière : après une annulation, le bouton est inactif jusqu'à la pose suivante. Le nombre d'annulations par partie n'est pas limité.
-  - Si le coup annulé avait fait venir trois nouvelles pièces, l'ancien plateau revient ; les mêmes nouvelles pièces arriveront ensuite.
-  - Le bouton est inactif avant le premier coup et une fois la partie finie, et sans effet pendant qu'une pièce est tenue.
+- [x] **K-43 — Changer les pièces du plateau**
+  - En partie libre, un bouton rond à gauche du bouton d'annulation remplace tout le plateau par trois nouvelles pièces, même si une ou deux ont déjà été posées. Grille, score, série et statistiques ne changent pas.
+  - Trois changements par partie (`REROLLS_PER_GAME` dans `src/game/reroll.ts`) ; le nombre restant est affiché sur le bouton.
+  - Au moins une des nouvelles pièces peut toujours être posée : un changement ne termine jamais la partie.
+  - Un changement ne s'annule pas, et le coup joué juste avant non plus.
+  - Le bouton est inactif quand il ne reste plus de changement ou que la partie est finie, et sans effet pendant qu'une pièce est tenue.
   - Pas de bouton dans le défi du jour.
-  - Tests sur la logique d'annulation.
+  - Tests sur la logique de changement.
 
 ## Questions ouvertes
 _L'agent note ici ce qui le bloque._
-- `docs/SPEC.md` ne parle pas d'annulation. Il n'a pas été modifié ; ligne proposée sous « Partie libre » : « Le dernier coup peut être annulé, une fois par pose, tant que la partie n'est pas finie. »
+- `docs/SPEC.md` ne parle pas de changement de pièces. Il n'a pas été modifié ; ligne proposée sous « Partie libre » : « Le joueur peut remplacer tout son plateau par trois nouvelles pièces, trois fois par partie. »
+- Quand plus aucune pièce ne rentre, la partie se termine comme le dit `docs/SPEC.md`, même s'il reste des changements. À trancher par Moussa : faut-il laisser le joueur utiliser un changement restant pour continuer ?
 
 ## Revue de sprint
 
 ### Branche
-`claude/project-thread-rvm93m`, créée depuis `sprint/release`, qui n'est pas encore dans `main`. Le nom ne suit pas `sprint/<nom>` : c'est la seule branche que l'agent peut pousser depuis cet environnement. Non fusionnée : c'est Moussa qui fusionne après validation.
+`claude/project-thread-bn2isb`, créée depuis `sprint/release`, qui n'est pas encore dans `main`. Le nom ne suit pas `sprint/<nom>` : c'est la seule branche que l'agent peut pousser depuis cet environnement. Non fusionnée : c'est Moussa qui fusionne après validation.
 
 ### Ce qui a été livré
-- **K-42** `src/game/undo.ts` (règle pure, testée), `src/components/UndoButton.tsx` (bouton de 44 pt, « Annuler le dernier coup » pour VoiceOver), `undo` et `canUndo` dans `src/hooks/useGame.ts`. L'annulation joue le son et la vibration de la prise d'une pièce.
-- Le plateau est recréé à chaque nouveau tirage, pour qu'un doigt resté sur une ancienne pièce ne bloque pas les nouvelles.
+- **K-43** `src/game/reroll.ts` (règle pure, testée), `src/components/RerollButton.tsx` (bouton de 44 pt, « Changer les pièces » et nombre restant pour VoiceOver), `reroll`, `rerollsLeft` et `canReroll` dans `src/hooks/useGame.ts`. Le changement joue le son et la vibration de la prise d'une pièce.
+- La revue du sprint précédent est dans `docs/reviews/undo.md` ; sa liste de contrôle reste à dérouler.
 
 ### Comment le vérifier
-- `npm run check` : sans erreur ni avertissement, 243 tests réussis.
+- `npm run check` : sans erreur ni avertissement, 249 tests réussis.
 - **Non vérifié** : l'app n'a pas été lancée. Il n'y a ni simulateur ni téléphone dans cet environnement, donc aucune capture, aucun passage de la boucle d'intégration, et le scénario `stress` n'a pas été relancé.
 
 ### Liste de contrôle à dérouler à la main
-Dans Expo Go, le bouton d'outils flottant peut recouvrir le bouton d'annulation : déplace-le d'abord.
+Dans Expo Go, le bouton d'outils flottant peut recouvrir les boutons du haut : déplace-le d'abord.
 
 | # | Action | Ce que tu dois observer |
 |---|---|---|
-| 1 | Ouvrir une partie libre | Flèche de retour en haut à droite, atténuée |
-| 2 | Poser une pièce, puis annuler | La pièce revient à sa place dans le plateau, le score revient à 0, la flèche s'atténue |
-| 3 | Effacer une ligne, puis annuler, y compris pendant l'animation | Les blocs de la ligne reviennent, le score et la série aussi |
-| 4 | Poser la troisième pièce du plateau, annuler, puis la reposer | L'ancien plateau revient avec cette seule pièce ; après la pose, les mêmes trois nouvelles pièces arrivent |
-| 5 | Tenir une pièce et toucher la flèche d'un autre doigt | Rien ne se passe |
-| 6 | Ouvrir le défi du jour | Pas de flèche |
-| 7 | Relancer le scénario `stress` | Zéro `[KUBO-DIVERGENCE]` |
+| 1 | Ouvrir une partie libre | Deux flèches opposées avec un « 3 » jaune, à gauche de la flèche d'annulation ; « PARTIE LIBRE » ne touche aucun bouton |
+| 2 | Toucher le bouton | Trois nouvelles pièces apparaissent, le compteur passe à 2, le score ne bouge pas |
+| 3 | Poser une pièce, puis changer | Le plateau est de nouveau complet, la grille ne bouge pas, la flèche d'annulation s'atténue |
+| 4 | Poser une pièce après un changement, puis annuler | La pièce revient, le compteur ne bouge pas |
+| 5 | Utiliser les trois changements | Le compteur affiche 0 et le bouton est atténué |
+| 6 | Tenir une pièce et toucher le bouton d'un autre doigt | Rien ne se passe |
+| 7 | Commencer une nouvelle partie libre | Le compteur est revenu à 3 |
+| 8 | Ouvrir le défi du jour | Ni changement, ni annulation ; le titre reste centré |
+| 9 | Relancer le scénario `stress` | Zéro `[KUBO-DIVERGENCE]` |
 
 ### Dépendances ajoutées et pourquoi
 - Aucune.
 
 ### Écarts par rapport au plan
-- `docs/design/jeu.png` montre un bouton pause en haut à droite, jamais développé : le bouton d'annulation prend cette place en partie libre. Il n'a pas de maquette, sa forme est un choix de l'agent.
-- L'annulation est immédiate, sans animation de retour.
+- Le bouton n'a pas de maquette : sa forme et sa place sont un choix de l'agent.
+- En partie libre, le titre est centré entre le bouton retour et les deux boutons de droite, donc un peu à gauche du milieu de l'écran.

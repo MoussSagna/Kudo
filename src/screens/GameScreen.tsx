@@ -121,13 +121,13 @@ export function GameScreen({
       paddingBottom,
     TRAY_HEIGHT_RATIO,
   );
-  const { game, lastMove, place, undo, canUndo } = useGame(
+  const { game, lastMove, place, undo, canUndo, reroll, rerollsLeft, canReroll } = useGame(
     () =>
       (SAMPLE_GAME_NAME && SAMPLE_GAMES[SAMPLE_GAME_NAME]) || initialGame || startGame(mode, now()),
   );
   const { gridRef, preview, onTargetChange } = usePieceDrag(game);
   const feedback = useFeedback();
-  /** True while a piece is held: the last move cannot be undone under the finger. */
+  /** True while a piece is held: nothing is undone or swapped under the finger. */
   const isHoldingPiece = useRef(false);
   const { best, submit: submitScore } = useBestScore(game.mode);
   /** Set once the game is over and its result screen is due. */
@@ -178,6 +178,12 @@ export function GameScreen({
     }
   };
 
+  const handleReroll = () => {
+    if (!isHoldingPiece.current && reroll()) {
+      feedback.reroll();
+    }
+  };
+
   /**
    * A daily challenge is saved after every move, so leaving it loses nothing. A free game is not
    * saved: leaving it once points are scored asks for a confirmation.
@@ -216,6 +222,9 @@ export function GameScreen({
           onBack={handleBack}
           canUndo={canUndo}
           onUndo={handleUndo}
+          rerollsLeft={rerollsLeft}
+          canReroll={canReroll}
+          onReroll={handleReroll}
         />
         <View style={styles.score}>
           <ScoreHeader score={game.score} best={best} streak={game.streak} />
