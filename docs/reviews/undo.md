@@ -16,7 +16,7 @@
 
 ## Questions ouvertes
 _L'agent note ici ce qui le bloque._
-- `docs/SPEC.md` ne parle pas d'annulation. Il n'a pas été modifié ; ligne proposée sous « Partie libre » : « Le dernier coup peut être annulé, une fois par pose, tant que la partie n'est pas finie. »
+- Aucune. Moussa a validé l'ajout de la règle d'annulation à `docs/SPEC.md` le 26 décembre 2026.
 
 ## Revue de sprint
 
