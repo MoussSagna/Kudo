@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -121,12 +121,14 @@ export function GameScreen({
       paddingBottom,
     TRAY_HEIGHT_RATIO,
   );
-  const { game, lastMove, place } = useGame(
+  const { game, lastMove, place, undo, canUndo } = useGame(
     () =>
       (SAMPLE_GAME_NAME && SAMPLE_GAMES[SAMPLE_GAME_NAME]) || initialGame || startGame(mode, now()),
   );
   const { gridRef, preview, onTargetChange } = usePieceDrag(game);
   const feedback = useFeedback();
+  /** True while a piece is held: the last move cannot be undone under the finger. */
+  const isHoldingPiece = useRef(false);
   const { best, submit: submitScore } = useBestScore(game.mode);
   /** Set once the game is over and its result screen is due. */
   const [result, setResult] = useState<GameResult | null>(INITIAL_RESULT);
@@ -153,6 +155,27 @@ export function GameScreen({
       giveFeedback(move);
     }
     return move !== null;
+  };
+
+  const handlePickUp = () => {
+    isHoldingPiece.current = true;
+    feedback.pickUp();
+  };
+
+  const handleDrop = (index: number, col: number, row: number, left: number, top: number) => {
+    isHoldingPiece.current = false;
+    return playAt(index, col, row, left, top);
+  };
+
+  const handleReturn = () => {
+    isHoldingPiece.current = false;
+    feedback.refuse();
+  };
+
+  const handleUndo = () => {
+    if (!isHoldingPiece.current && undo()) {
+      feedback.undo();
+    }
   };
 
   /**
@@ -182,10 +205,18 @@ export function GameScreen({
     );
   });
 
+  const trayKey = `${game.seed}-${game.draws}`;
+
   return (
     <LinearGradient colors={[UI.backgroundTop, UI.background]} style={styles.background}>
       <View style={[styles.content, { paddingTop, paddingBottom }]}>
-        <GameHeader mode={game.mode} seed={game.seed} onBack={handleBack} />
+        <GameHeader
+          mode={game.mode}
+          seed={game.seed}
+          onBack={handleBack}
+          canUndo={canUndo}
+          onUndo={handleUndo}
+        />
         <View style={styles.score}>
           <ScoreHeader score={game.score} best={best} streak={game.streak} />
         </View>
@@ -197,7 +228,9 @@ export function GameScreen({
         <View style={styles.tray}>
           <Tray
             tray={game.tray}
-            trayKey={`${game.seed}-${game.draws}`}
+            // A new tray starts from scratch, without the claim of a finger still on the old one.
+            key={trayKey}
+            trayKey={trayKey}
             moveId={lastMove?.id ?? 0}
             enabled={!game.isOver}
             width={trayWidth}
@@ -205,9 +238,9 @@ export function GameScreen({
             gridCellSize={cellSize}
             gridRef={gridRef}
             onTargetChange={onTargetChange}
-            onDrop={playAt}
-            onPickUp={feedback.pickUp}
-            onReturn={feedback.refuse}
+            onDrop={handleDrop}
+            onPickUp={handlePickUp}
+            onReturn={handleReturn}
           />
         </View>
       </View>

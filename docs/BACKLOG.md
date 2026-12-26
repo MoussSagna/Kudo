@@ -92,6 +92,10 @@ But : prêt à être montré ou publié.
 - **K-29** Tailles d'écran et accessibilité (iPhone uniquement, du plus petit au plus grand).
 - **K-30** Préparer le build (identifiant, icônes, splash, `eas.json`, `docs/BUILD.md`).
 
+## Annuler un coup
+But : en partie libre, le joueur peut revenir sur une erreur.
+- **K-42** Annuler le dernier coup en partie libre.
+
 ## Idées (non planifiées)
 _L'agent ajoute ici ce qui sort du périmètre._
 - `SHARE_EMOJI` (`src/theme.ts`) : `cyan` et `blue` utilisent le même emoji 🟦, donc indistinguables dans le partage (K-26). À trancher avec Moussa.
