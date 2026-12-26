@@ -21,7 +21,7 @@ Les 31 formes sont dans `src/game/pieces.ts`. Les cases sont en `[colonne, ligne
 
 ## Modes
 - **Défi du jour** : la suite de pièces vient de `createRng(dailySeed())`. Le défi change à minuit, heure locale de l'appareil : la graine est calculée à partir de la date locale (AAAAMMJJ). Une seule tentative par jour. Une partie commencée est reprise telle quelle si on quitte l'app.
-- **Partie libre** : graine aléatoire, rejouable à volonté, avec son propre meilleur score. Le joueur peut remplacer tout son plateau par trois nouvelles pièces, trois fois par partie ; au moins une des nouvelles pièces peut toujours être posée, et un changement ne s'annule pas.
+- **Partie libre** : graine aléatoire, rejouable à volonté, avec son propre meilleur score. Le joueur peut remplacer tout son plateau par trois nouvelles pièces, trois fois par partie ; au moins une des nouvelles pièces peut toujours être posée, et un changement ne s'annule pas. Le dernier coup peut être annulé, une fois par pose, tant que la partie n'est pas finie et que les pièces n'ont pas été changées depuis.
 
 ## Données sauvegardées (en local)
 - meilleur score par mode ;
