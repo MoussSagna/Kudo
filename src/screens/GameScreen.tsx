@@ -11,6 +11,7 @@ import { useStressTest } from '../dev/useStressTest';
 import { GameHeader } from '../components/GameHeader';
 import { Grid } from '../components/Grid';
 import { ScoreHeader } from '../components/ScoreHeader';
+import { StuckNotice } from '../components/StuckNotice';
 import { Tray } from '../components/Tray';
 import type { MoveResult } from '../game/moves';
 import {
@@ -38,7 +39,7 @@ import { ResultScreen } from './ResultScreen';
 
 /**
  * Development only: start the app with EXPO_PUBLIC_SAMPLE_GAME set to `1` (the mockup's game),
- * `end` (one move away from the end), `over` (the mockup's finished game), `record` (the same, as a new record), `overfree` (the
+ * `end` (one move away from being stuck, then from the end once the tray swaps are used), `over` (the mockup's finished game), `record` (the same, as a new record), `overfree` (the
  * same, as a free game), `demo` (a short scripted game
  * that plays by itself, to watch the animations) `big` (the largest pieces in the tray) or `stress` (a long game
  * that plays by itself and checks that the tray on screen matches the game).
@@ -121,7 +122,7 @@ export function GameScreen({
       paddingBottom,
     TRAY_HEIGHT_RATIO,
   );
-  const { game, lastMove, place, undo, canUndo, reroll, rerollsLeft, canReroll } = useGame(
+  const { game, lastMove, place, undo, canUndo, reroll, rerollsLeft, canReroll, isStuck } = useGame(
     () =>
       (SAMPLE_GAME_NAME && SAMPLE_GAMES[SAMPLE_GAME_NAME]) || initialGame || startGame(mode, now()),
   );
@@ -251,6 +252,11 @@ export function GameScreen({
             onPickUp={handlePickUp}
             onReturn={handleReturn}
           />
+          {isStuck ? (
+            <View style={[styles.stuck, { height: trayHeight }]}>
+              <StuckNotice rerollsLeft={rerollsLeft} onReroll={handleReroll} />
+            </View>
+          ) : null}
         </View>
       </View>
       {result ? (
@@ -286,5 +292,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     paddingHorizontal: TRAY_MARGIN,
+  },
+  stuck: {
+    position: 'absolute',
+    left: TRAY_MARGIN,
+    right: TRAY_MARGIN,
+    bottom: 0,
   },
 });

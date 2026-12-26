@@ -28,7 +28,8 @@ export const SAMPLE_GAME: GameState = {
 
 /**
  * A game one move away from its end: only the dot fits. Placing it in the top-left corner clears
- * nothing and leaves no room for the two other pieces, which ends the game.
+ * nothing and leaves no room for the two other pieces, which ends the game when no
+ * tray swap is left.
  */
 export const NEAR_END_GAME: GameState = {
   mode: 'free',
